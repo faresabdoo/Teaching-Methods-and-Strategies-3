@@ -182,6 +182,15 @@ main{padding-bottom:96px}
 .hook .trap{margin-top:10px;font-size:.8rem;background:rgba(231,111,81,.1);border:1px solid rgba(231,111,81,.35);border-radius:9px;padding:7px 10px;color:#8c3a24}
 .hook .trap b{color:var(--peach)}
 
+/* الجملة اللي ليها معنى — أساس الخطّاف */
+.hook .story{font-size:1.03rem;font-weight:900;line-height:1.95;margin:8px 0 2px}
+.hook .story .cue{color:var(--acc)}
+.master-hook .story{font-size:1.06rem;font-weight:900;line-height:1.95;margin:6px 0 2px;color:#fff}
+.master-hook .story .cue{color:var(--sun)}
+.hook-card .story{font-size:.9rem;font-weight:900;line-height:1.85;margin:6px 0 2px}
+.hook-card .story .cue{color:var(--acc)}
+.u-hook .story .cue{color:var(--acc)}
+
 /* ملاحظات */
 .note{border-radius:var(--r-sm);padding:12px 14px;margin:14px 0;font-size:.9rem;border:2px solid var(--line);background:var(--card)}
 .note.info{border-color:rgba(42,157,143,.45);background:rgba(42,157,143,.07)}
@@ -320,4 +329,5 @@ footer.site{border-top:3px solid var(--ink);margin-top:40px;padding:16px 0 30px;
   .master-hook .letters b{background:#fff;border-color:#000;color:#000}
   .master-hook .lab{color:#000}
   .master-hook .line{color:#000}
+  .story,.story .cue{color:#000!important}
 }

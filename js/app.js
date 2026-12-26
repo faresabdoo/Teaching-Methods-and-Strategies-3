@@ -40,8 +40,7 @@ const lettersOf = s => String(s||"").split("·").map(x=>x.trim()).filter(Boolean
 const pairChips = (ls,ws,cls="") => {
   const L = lettersOf(ls);
   return (ws||[]).map((w,i)=>`<i class="${cls}"><b>${esc(L[i]||"•")}</b>${esc(w)}</i>`).join("");
-};
-const app = $("#app");
+};const app = $("#app");
 const ar = n => String(n).replace(/[0-9]/g, d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 
 function toast(msg){
@@ -56,6 +55,7 @@ function mergeExtras(){
   if(typeof EXTRA_FLASHCARDS !== "undefined") FLASHCARDS.push(...EXTRA_FLASHCARDS);
   if(typeof EXTRA_EXAM !== "undefined") EXAM_BANK.push(...EXTRA_EXAM);
   UNITS.forEach((u,i)=>{
+    if(!u.n) u.n = ar(i + 1);
     if(typeof UNIT_ACCENTS !== "undefined" && UNIT_ACCENTS[u.id]) u.accent = UNIT_ACCENTS[u.id];
     u.color = u.accent || "#2a9d8f";
     if(typeof UNIT_HOOKS !== "undefined" && UNIT_HOOKS[u.id]) u.hook = UNIT_HOOKS[u.id];
@@ -92,7 +92,8 @@ function hookHtml(h,{master=false}={}){
   if(!h) return "";
   const L = lettersOf(h.letters);
   return `<div class="${master?"master-hook":"hook"}">
-    <div class="lab">${master?"الخطّاف الرئيسي للوحدة":"خطّاف الحفظ · اربط الحروف بالكلمات"}</div>
+    <div class="lab">${master?"الخطّاف الرئيسي للوحدة · جملة ليها معنى":"خطّاف الحفظ · جملة ليها معنى"}</div>
+    ${h.story?`<div class="story">${h.story}</div>`:""}
     <div class="letters">${L.map(x=>`<b>${esc(x)}</b>`).join("")}</div>
     ${h.words?`<div class="pairs">${pairChips(h.letters,h.words)}</div>`:""}
     <div class="link">${esc(h.line)}</div>
@@ -264,9 +265,9 @@ function viewHome(){
   const totalLessons = allLessons().length;
   app.innerHTML = `
   <section class="hero">
-    <span class="kicker">مذاكرة بخطّافات الحروف</span>
+    <span class="kicker">مذاكرة بخطّافات ليها معنى</span>
     <h2>طرق واستراتيجيات التدريس — في ٨ وحدات</h2>
-    <p>كل وحدة فيها خطّاف رئيسي بالحروف، وكل درس فيه خطّاف صغير يربط الكلمات ببعضها، وأسئلة تثبيت جوّه الشرح. وفي الآخر قسم مراجعة واحد يجمع الخطّافات والبطاقات والاختبار.</p>
+    <p>كل وحدة فيها خطّاف رئيسي، وكل درس فيه خطّاف صغير: جملة قصيرة ليها معنى، وحروفها الأولى هي أول حروف الكلمات اللي محتاج تحفظها. وأسئلة تثبيت جوّه الشرح، وقسم مراجعة واحد يجمع الخطّافات والبطاقات والاختبار.</p>
     <div class="chips">
       <div class="chip"><b>${ar(UNITS.length)}</b> وحدات</div>
       <div class="chip"><b>${ar(totalLessons)}</b> درس</div>
@@ -283,8 +284,8 @@ function viewHome(){
   <div class="hook-grid">
     ${UNITS.map(u=>u.hook?`<a class="hook-card" href="#/unit/${u.id}" style="color:inherit">
       <div class="ref">الوحدة ${u.n||""} · ${esc(u.title.replace(/^الوحدة \S+:\s*/,""))}</div>
+      <div class="story">${u.hook.story||esc(u.hook.line)}</div>
       <div class="letters">${lettersOf(u.hook.letters).map(l=>`<b>${esc(l)}</b>`).join("")}</div>
-      <div class="link">${esc(u.hook.line)}</div>
     </a>`:"").join("")}
   </div>
 
@@ -295,7 +296,7 @@ function viewHome(){
       return `<a class="unit-card" href="#/unit/${u.id}" style="--uc:${u.accent||"#2a9d8f"}">
         <div class="u-top"><div class="u-num">${u.n||""}</div><h4>${esc(u.title.replace(/^الوحدة \S+:\s*/,""))}</h4></div>
         <div class="u-desc">${esc(u.intro||"")}</div>
-        ${u.hook?`<div class="u-hook"><b>${esc(u.hook.letters)}</b> — ${esc(u.hook.words.join(" · "))}</div>`:""}
+        ${u.hook?`<div class="u-hook">${u.hook.story||esc(u.hook.line)}</div>`:""}
         <div class="u-meta"><span>${ar(u.lessons.length)} دروس</span><span>خلصت ${ar(done)}</span></div>
       </a>`;
     }).join("")}
@@ -318,7 +319,7 @@ function viewCourse(){
   ${UNITS.map(u=>`
     <div class="section-title"><h3>${esc(u.title)}</h3><div class="rule"></div></div>
     ${u.hook?`<div class="u-hook" style="background:var(--soft);border-radius:10px;padding:8px 12px;font-size:.83rem;font-weight:900">
-      <span style="color:var(--acc)">${esc(u.hook.letters)}</span> — ${esc(u.hook.words.join(" · "))}
+      ${u.hook.story||esc(u.hook.line)}
     </div>`:""}
     <div class="lesson-list">
       ${u.lessons.map((l,i)=>{
@@ -515,6 +516,7 @@ function renderHooksSec(){
       <div class="section-title"><h3>${esc(u.title)}</h3><div class="rule"></div></div>
       ${u.hook?`<div class="hook-card" style="margin-bottom:10px">
         <div class="ref">الخطّاف الرئيسي · ${esc(u.pages||"")}</div>
+        <div class="story">${u.hook.story||esc(u.hook.line)}</div>
         <div class="letters">${lettersOf(u.hook.letters).map(l=>`<b>${esc(l)}</b>`).join("")}</div>
         <div class="pairs">${pairChips(u.hook.letters,u.hook.words)}</div>
         <div class="link">${esc(u.hook.line)}</div>
@@ -522,6 +524,7 @@ function renderHooksSec(){
       <div class="hook-grid">
         ${u.lessons.filter(l=>l.hook).map(l=>`<div class="hook-card">
           <div class="ref">${esc(l.title)}</div>
+          <div class="story">${l.hook.story||esc(l.hook.line)}</div>
           <div class="letters">${lettersOf(l.hook.letters).map(x=>`<b>${esc(x)}</b>`).join("")}</div>
           <div class="pairs">${pairChips(l.hook.letters,l.hook.words)}</div>
           <div class="link">${esc(l.hook.line)}</div>
